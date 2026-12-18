@@ -128,7 +128,8 @@ footer{display:flex;justify-content:space-between;gap:12px;padding:20px 0 28px;c
 
 
 /* scroll reveal + big words + dark chapter + journey */
-.rv .c{opacity:.18;transition:opacity .25s}
+.rv .c{opacity:0;transition:opacity .45s ease}
+.rv.in .c{opacity:1}
 .rv .c.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.rv .c{opacity:1}}
 .say{font-size:clamp(30px,4.4vw,56px);font-weight:700;letter-spacing:-.03em;line-height:1.25;margin:0;max-width:18ch}
@@ -376,6 +377,15 @@ section>*:not(.giant){max-width:none}
 @media(max-width:900px){.res{gap:0}.res-l{display:contents}.res-r{order:5;margin:32px 0 0}.res .q,.res .say{order:10}}
 footer{container-type:inline-size}
 .ft-name{font-size:12.3cqi;white-space:nowrap;letter-spacing:-.03em;margin-bottom:.05em}
+/* hero: no overlap (readability) */
+@media(min-width:901px){
+ .hero{margin-top:0!important;align-items:stretch;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+ .hero-txt{display:flex;flex-direction:column;justify-content:flex-start}
+ .hero-txt .lab{margin-top:auto;padding-top:40px}
+ #who .giant{font-size:min(9.2vw,128px)}
+ .hero-pic figure{max-width:none}
+}
+@media(max-width:900px){.hero{margin-top:12px;gap:0}.hero-txt{display:contents}.hero-txt .giant{order:0;margin-bottom:28px}.hero-pic{order:1;margin-bottom:36px}.hero-txt .lab,.hero-txt .facts{order:2}}
 </style>
 </head>
 <body>
@@ -391,9 +401,9 @@ footer{container-type:inline-size}
 
   <section id="who" data-t="양유범은?">
    <p class="mail">Yang Youbeom</p>
-   <h1 class="giant">무적해병,<br>양유범</h1>
    <div class="hero">
     <div class="hero-txt">
+     <h1 class="giant">무적해병,<br>양유범</h1>
      <span class="lab m"><em>(01)</em> 양유범은?</span>
      <div class="facts">
       <div><span class="m">학력</span><span>홍익대학교 디자인컨버전스학부 브랜딩전공 졸업</span></div>
@@ -525,8 +535,8 @@ secs.forEach(s=>spy.observe(s));
 const rvs=[...document.querySelectorAll('.rv')];
 const wrap=t=>[...t].map(c=>c===' '?' ':`<span class="c">${c}</span>`).join('');
 rvs.forEach(el=>{el.innerHTML=[...el.childNodes].map(n=>n.nodeType===3?wrap(n.textContent):`<${n.tagName.toLowerCase()} class="${n.className}">${wrap(n.textContent)}</${n.tagName.toLowerCase()}>`).join('');});
-const paint=()=>{const vh=innerHeight;rvs.forEach(el=>{const r=el.getBoundingClientRect();const p=Math.min(1,Math.max(0,(vh*.85-r.top)/(vh*.5+r.height*.3)));const cs=el.querySelectorAll('.c');const n=Math.round(p*cs.length);cs.forEach((c,i)=>c.classList.toggle('on',i<n));});};
-let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint();});},{passive:true});addEventListener('resize',paint);paint();
+rvs.forEach(el=>{const cs=el.querySelectorAll('.c');const step=Math.min(28,900/Math.max(1,cs.length));cs.forEach((c,i)=>c.style.transitionDelay=(i*step)+'ms');});
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.25});rvs.forEach(el=>io.observe(el));}else rvs.forEach(el=>el.classList.add('in'));
 document.querySelectorAll('[data-cp]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='복사됨';}catch(e){b.textContent='길게 눌러 복사';}setTimeout(()=>b.textContent='복사',1600);}));
 const pre=document.getElementById('pre');
 setTimeout(()=>pre.classList.add('out'),1100);
